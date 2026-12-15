@@ -8,7 +8,7 @@
 
 Legend: `[~]` in progress · `[!]` blocked · `[ ]` todo · `[x]` done. Each line ends with the wiki pages the task implements.
 
-Progress: **30/35 done**.
+Progress: **31/35 done**.
 
 ## In Progress
 
@@ -20,7 +20,6 @@ _None._
 
 ## Todo
 
-- [ ] [[tasks/task-029-procedural-shader-fx-petals-glow|TASK-029]] · Procedural shader FX (petals, glow) · P3 · after TASK-021 — [[concepts/layer-3c-procedural-fx]]
 - [ ] [[tasks/task-030-gates-1-3-in-the-gradio-app|TASK-030]] · Gates 1–3 in the Gradio app · P3 · after TASK-011, TASK-025 — [[concepts/approval-gates]], [[decisions/gradio-gate-gui]]
 - [ ] [[tasks/task-031-per-chunk-ffmpeg-encode-and-final-join|TASK-031]] · Per-chunk FFmpeg encode and final join · P3 · after TASK-025, TASK-021 — [[concepts/layer-4-composite-and-encode]], [[patterns/intake/chunk-planner]]
 - [ ] [[tasks/task-032-phase-4-end-to-end-done-test|TASK-032]] · Phase 4 end-to-end done test · P3 · after TASK-026, TASK-027, TASK-028, TASK-029, TASK-030, TASK-031 — [[concepts/mvp-build-order]]
@@ -57,6 +56,7 @@ _None._
 - [x] [[tasks/task-026-secondary-motion-bake-verlet|TASK-026]] · Secondary motion bake (Verlet) · P2 — [[patterns/motion/offset-from-rest-verlet]], [[concepts/secondary-motion]], [[decisions/own-verlet-solver-instead-of-spine]]
 - [x] [[tasks/task-027-hands-blinks-and-lip-sync|TASK-027]] · Hands, blinks and lip sync · P3 — [[concepts/hands-faces-lip-sync]], [[patterns/motion/sprite-swap-hysteresis]], [[patterns/motion/rhubarb-mouth-mapping]]
 - [x] [[tasks/task-028-three-js-prop-with-soft-shadow-catcher|TASK-028]] · Three.js prop with soft shadow catcher (headless) · P3 — [[concepts/layer-3b-3d-props]], [[decisions/threejs-instead-of-blender]], [[patterns/contracts/timeline-json]]
+- [x] [[tasks/task-029-procedural-shader-fx-petals-glow|TASK-029]] · Procedural shader FX (petals, glow) · P3 — [[concepts/layer-3c-procedural-fx]]
 
 ## Tasks by document
 

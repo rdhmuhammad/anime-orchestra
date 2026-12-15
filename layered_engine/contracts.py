@@ -569,6 +569,83 @@ def validate_3d_scene(doc: dict) -> list[str]:
     return e
 
 
+FX_MAX_PETALS = 400        # petals on screen per layer: modest, the iGPU is for inference (wiki concepts/layer-3c-procedural-fx)
+FX_MAX_LIGHTS = 16
+
+
+def _range2(v, lo: float, hi: float | None = None) -> bool:
+    return (isinstance(v, list) and len(v) == 2 and all(_is_num(x) for x in v) and lo <= v[0] <= v[1] and (hi is None or v[1] <= hi))
+
+
+def _rgb(v) -> bool:
+    return isinstance(v, list) and len(v) == 3 and all(isinstance(c, int) and not isinstance(c, bool) and 0 <= c <= 255 for c in v)
+
+
+def validate_fx_scene(doc: dict) -> list[str]:
+    """fx_scene.json (wiki patterns/contracts/timeline-json): seeded petal and glow layers that read the shared camera."""
+    e: list[str] = []
+    if not _need(doc, ("version", "seed", "camera_track", "layers"), "fx_scene.json", e):
+        return e
+    if doc["camera_track"] != "timeline.json#camera":
+        e.append("fx_scene.json: camera_track must be \"timeline.json#camera\" (one camera for every layer)")
+    if not isinstance(doc["seed"], int) or isinstance(doc["seed"], bool) or not 0 <= doc["seed"] < 2 ** 32:
+        e.append("fx_scene.json: seed must be a whole number from 0 to 4294967295")
+    layers = doc["layers"]
+    if not isinstance(layers, list) or not layers:
+        return e + ["fx_scene.json: layers must list at least one layer"]
+    seen = set()
+    for lay in layers:
+        where = f"fx_scene.json layer {lay.get('id')!r}" if isinstance(lay, dict) else "fx_scene.json layer"
+        if not isinstance(lay, dict) or not isinstance(lay.get("id"), str) or not LAYER_ID.match(lay["id"]) or lay["id"] in seen:
+            e.append(f"{where}: needs a unique id of lowercase letters, digits and underscores")
+            continue
+        seen.add(lay["id"])
+        if "seed" in lay and (not isinstance(lay["seed"], int) or isinstance(lay["seed"], bool) or not 0 <= lay["seed"] < 2 ** 32):
+            e.append(f"{where}: seed must be a whole number from 0 to 4294967295")
+        kind = lay.get("kind")
+        if kind == "petals":
+            n = lay.get("count")
+            if not isinstance(n, int) or isinstance(n, bool) or not 1 <= n <= FX_MAX_PETALS:
+                e.append(f"{where}: count (petals on screen) must be a whole number from 1 to {FX_MAX_PETALS}")
+            d = lay.get("depth_z")
+            if _is_num(d) and d > 0:
+                pass
+            elif not (_range2(d, 0) and d[0] > 0):
+                e.append(f"{where}: depth_z must be a depth above 0 or [nearest, farthest]")
+            for name, lo in (("size_px", 0.5), ("fall_px_s", 0.0), ("sway_px", 0.0)):
+                if name in lay and not (_range2(lay[name], lo) and (name != "size_px" or lay[name][0] > 0)):
+                    e.append(f"{where}: {name} must be [min, max] with min <= max" + (" and above 0" if name == "size_px" else ""))
+            if "wind_px_s" in lay and not _is_num(lay["wind_px_s"]):
+                e.append(f"{where}: wind_px_s must be a number (px/s, negative blows left)")
+            if "opacity" in lay and not (_is_num(lay["opacity"]) and 0 < lay["opacity"] <= 1):
+                e.append(f"{where}: opacity must be above 0 and at most 1")
+            if "flutter" in lay and not (_is_num(lay["flutter"]) and 0 <= lay["flutter"] <= 1):
+                e.append(f"{where}: flutter must be from 0 (petals keep their pose) to 1 (they spin and tumble)")
+            pal = lay.get("palette")
+            if not isinstance(pal, list) or not 1 <= len(pal) <= 6 or not all(_rgb(c) for c in pal):
+                e.append(f"{where}: palette must list 1 to 6 colours [r, g, b]")
+        elif kind == "glow":
+            lights = lay.get("lights")
+            if not isinstance(lights, list) or not 1 <= len(lights) <= FX_MAX_LIGHTS:
+                e.append(f"{where}: lights must list 1 to {FX_MAX_LIGHTS} lights")
+                continue
+            for k, li in enumerate(lights):
+                if not isinstance(li, dict) or not all(_is_num(li.get(a)) for a in ("x", "y")) or not _is_num(li.get("depth_z")) or li["depth_z"] <= 0:
+                    e.append(f"{where}: light {k} needs x, y (px on its plane) and a depth_z above 0")
+                    continue
+                if not _is_num(li.get("radius_px")) or li["radius_px"] <= 0:
+                    e.append(f"{where}: light {k} needs radius_px above 0")
+                if not _rgb(li.get("color")):
+                    e.append(f"{where}: light {k} needs color [r, g, b]")
+                if "intensity" in li and not (_is_num(li["intensity"]) and 0 < li["intensity"] <= 1.5):
+                    e.append(f"{where}: light {k} intensity must be above 0 and at most 1.5")
+                if "flicker" in li and not (_is_num(li["flicker"]) and 0 <= li["flicker"] <= 0.6):
+                    e.append(f"{where}: light {k} flicker must be from 0 to 0.6")
+        else:
+            e.append(f"{where}: kind must be petals or glow")
+    return e
+
+
 def check(errors: list[str]) -> None:
     if errors:
         raise ContractError("contract check failed:\n  " + "\n  ".join(errors))

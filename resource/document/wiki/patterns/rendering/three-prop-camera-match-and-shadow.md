@@ -34,7 +34,7 @@ Playwright's bundled Chromium when installed; otherwise any Chromium already on 
 
 ## Not done / unverified
 
-Real `.glb` models (a hand-built cube loads, scaled to `height_px` and set on the ground; no real model, no animation); FX passes ([[concepts/layer-3c-procedural-fx]]); roll about the frame centre is exact only for the pitched-world camera used here (it is tested); resolutions above the 480p proxy; the Gate 3 sliders; putting the passes into the final compositor and encode.
+Real `.glb` models (a hand-built cube loads, scaled to `height_px` and set on the ground; no real model, no animation); FX passes (done separately: [[patterns/rendering/shader-fx-petals-glow]], which shares this page's browser session); roll about the frame centre is exact only for the pitched-world camera used here (it is tested); resolutions above the 480p proxy; the Gate 3 sliders; putting the passes into the final compositor and encode.
 
 ## Related pages
 

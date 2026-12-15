@@ -37,6 +37,7 @@ from layered_engine.project import append_event, resolve_project
 from layered_engine.render import camera
 
 WEB_DIR = Path(__file__).resolve().parents[2] / "web" / "three-prop"
+FX_WEB_DIR = WEB_DIR.parent / "fx"                    # the Layer 3c page (render/fx_runner.py) is served by the same browser session
 SCENE_FILE = "3d_scene.json"
 ORIGIN = "http://lve.local"
 SOFTWARE_ARGS = ["--enable-unsafe-swiftshader", "--use-angle=swiftshader", "--ignore-gpu-blocklist"]
@@ -197,10 +198,11 @@ def _launch(pw, software: bool):
 
 
 def _router(model_dir: Path | None):
+    mounts = {"/three-prop/": WEB_DIR, "/fx/": FX_WEB_DIR, "/model/": Path(model_dir) if model_dir else None}
+
     def handle(route):
         path = unquote(route.request.url[len(ORIGIN):].split("?")[0])
-        base, rel = (WEB_DIR, path[len("/three-prop/"):]) if path.startswith("/three-prop/") else \
-            (Path(model_dir) if model_dir else None, path[len("/model/"):] if path.startswith("/model/") else None)
+        base, rel = next(((b, path[len(prefix):]) for prefix, b in mounts.items() if path.startswith(prefix)), (None, None))
         if base is None or rel is None:
             return route.fulfill(status=404, body="not found")
         target = (Path(base) / rel).resolve()
@@ -212,10 +214,11 @@ def _router(model_dir: Path | None):
 
 
 class Session:
-    """A headless Chromium with the prop page loaded and a scene initialised. Use as a context manager."""
+    """A headless Chromium with a page (the prop page by default, `/fx/index.html` for FX) loaded and `lve.init(spec)` run.
+    Use as a context manager."""
 
-    def __init__(self, spec: dict, model_dir: Path | None = None, force_software: bool = False):
-        self.spec, self.model_dir, self.force_software = spec, model_dir, force_software
+    def __init__(self, spec: dict, model_dir: Path | None = None, force_software: bool = False, page: str = "/three-prop/index.html"):
+        self.spec, self.model_dir, self.force_software, self.url = spec, model_dir, force_software, page
         self.software = force_software
         self._pw = self._browser = self.page = None
         self.errors: list[str] = []
@@ -248,7 +251,7 @@ class Session:
         self.errors = []
         self.page.on("pageerror", lambda e: self.errors.append(str(e)))
         self.page.on("console", lambda m: self.errors.append(m.text) if m.type == "error" else None)
-        self.page.goto(f"{ORIGIN}/three-prop/index.html")
+        self.page.goto(f"{ORIGIN}{self.url}")
         try:
             self.page.wait_for_function("window.lve !== undefined", timeout=30000)
             self.page.evaluate("spec => lve.init(spec)", self.spec)

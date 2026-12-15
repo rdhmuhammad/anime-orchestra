@@ -15,7 +15,7 @@
 | 2d Plate & depth | OpenCV stitching; Depth Anything V2 Small (Apache-2.0) | ✅ |
 | 3a Pose/hands/face/lips | MediaPipe Pose/Hand/Face/Holistic; anime-face-detector (MIT); Rhubarb Lip Sync (MIT) | ✅ |
 | 3b 3D props | Three.js (MIT, vendored in `web/three-prop/`) headless via Playwright (Apache-2.0, a project dependency); Blender only to model | ✅ / ⚠️ |
-| 3c FX | GLSL in Three.js/PixiJS, or Python/OpenCV | ✅ |
+| 3c FX | plain WebGL2 GLSL (no library; `web/fx/`) headless via the same Playwright session as 3b; Python/OpenCV only for measuring | ✅ |
 | 3e Secondary | own Verlet solver (NumPy, BSD-3) + PixiJS v8 meshes (MIT); scikit-image (BSD-3) skeletonize | ✅ |
 | 4 Composite | FFmpeg + PixiJS/Three.js | ✅ |
 | Gates GUI | Gradio (Apache-2.0) + PixiJS preview | ✅ |

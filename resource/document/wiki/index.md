@@ -23,7 +23,7 @@ Grouped table of contents for the Layered AI Video & Animation Engine. One line 
 - [[concepts/secondary-motion]] — Layer 3e hair/cloth spring chains, baked.
 - [[concepts/hands-faces-lip-sync]] — Sprite swaps for hands/eyes/mouth; Rhubarb lip sync.
 - [[concepts/layer-3b-3d-props]] — Three.js rigid props + soft tinted shadow catcher.
-- [[concepts/layer-3c-procedural-fx]] — GLSL petals, ripples, glow.
+- [[concepts/layer-3c-procedural-fx]] — GLSL petals, ripples, glow (petals and glow built: `lve fx`).
 - [[concepts/layer-4-composite-and-encode]] — Z-order compositor piping into FFmpeg; per-chunk encode.
 
 ### Constraints & references
@@ -72,6 +72,7 @@ Grouped table of contents for the Layered AI Video & Animation Engine. One line 
 - [[patterns/assets/clean-plate-inpainting]] — Hole definition, LaMa crops, only-the-hole-changes, mirrored-mask bug.
 - [[patterns/rendering/pinhole-multiplane-projection]] — Projection math, move types, coverage test.
 - [[patterns/rendering/three-prop-camera-match-and-shadow]] — Headless Three.js prop: same pinhole as the planes, ground lock, plate-coloured soft shadow, layering.
+- [[patterns/rendering/shader-fx-petals-glow]] — Seeded petals + lamp glow in headless WebGL2: stateless hash, deterministic, depth_z parallax (built: `lve fx`).
 
 ### Motion
 - [[patterns/motion/pose-to-spline-keyframes]] — Landmarks → local joint angles → Catmull-Rom keys; MediaPipe worker.
@@ -83,7 +84,7 @@ Grouped table of contents for the Layered AI Video & Animation Engine. One line 
 - [[patterns/contracts/intake-json]] — project.json, shots.json, queue.json, history.jsonl.
 - [[patterns/contracts/layers-manifest]] — layers_manifest.json types and fields.
 - [[patterns/contracts/motion-json]] — motion_keyframes, face_hand_tracks, secondary_motion (all three built and validated).
-- [[patterns/contracts/timeline-json]] — timeline.json camera track, scene_spec, 3d_scene (built).
+- [[patterns/contracts/timeline-json]] — timeline.json camera track, scene_spec, 3d_scene, fx_scene (built).
 
 ### Workspace
 - [[patterns/workspace/project-layout-and-history]] — Workspace/project folders, history log, versioning.
