@@ -119,7 +119,7 @@ def test_gui_builds_and_renders_state(proj):
     from layered_engine.gui import gate0_app
 
     app = gate0_app.build_app(proj)
-    assert app.title.startswith("Gate 0")
+    assert app.title.startswith("Gates")
     rows = gate0_app.table_rows(read_shots(proj))
     assert rows[2][2] == "rejected" and "pan 25%" in rows[2][-1]
     assert "Not approved yet" in gate0_app.plan_markdown(proj)

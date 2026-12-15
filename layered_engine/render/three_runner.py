@@ -467,6 +467,10 @@ def run_shot(project_dir: Path, shot_id: str, scene_file: Path | None = None, fr
     if not scene_path.is_file():
         raise UserError(f"no {scene_path.name} for {shot_id}: write one (`lve prop {project_dir.name} {shot_id} --example` makes a starting file)")
     scene = load_scene(scene_path)
+    from layered_engine.gates import gate3      # Gate 3 tweaks (z-order, camera retime, shadow blur) lie over the base files
+
+    tweaks = gate3.latest_tweaks(project_dir, shot_id)
+    timeline, scene = gate3.apply_timeline(timeline, tweaks), gate3.apply_3d_scene(scene, tweaks)
     plate_file = clean_plate.latest_plate(project_dir, shot_id)
     plate = cv2.imread(str(plate_file), cv2.IMREAD_COLOR) if plate_file else None
     try:

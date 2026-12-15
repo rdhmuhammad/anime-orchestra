@@ -12,6 +12,7 @@ The manifest lives in `shots/<id>/layers/manifest_vNNN/layers_manifest.json`; fi
 from __future__ import annotations
 
 import json
+import shutil
 from pathlib import Path
 
 from layered_engine.contracts import check, validate_layers_manifest
@@ -77,16 +78,25 @@ def _relpath(target: Path, start: Path) -> str:
 def write_manifest(project_dir: Path, shot_id: str, **kwargs) -> dict:
     """Build, validate against the real files, then write the next `manifest_vNNN`. Nothing is written when invalid."""
     project_dir = Path(project_dir)
-    manifest = build_manifest(project_dir, shot_id, **kwargs)
+    return write_layers(project_dir, shot_id, build_manifest(project_dir, shot_id, **kwargs))
+
+
+def write_layers(project_dir: Path, shot_id: str, manifest: list[dict], extra_files=None) -> dict:
+    """Validate a built manifest where it will live, then write it as the next `manifest_vNNN` (nothing is written when invalid).
+
+    `extra_files(folder)` may copy more files next to the manifest first (used for reused library art); they stay if valid."""
+    project_dir = Path(project_dir)
     layers_dir = project_dir / "shots" / shot_id / "layers"
     n = len(list(layers_dir.glob("manifest_v[0-9][0-9][0-9]"))) + 1
     out_dir = layers_dir / f"manifest_v{n:03d}"
     # validate where it will live: relative paths resolve from the version folder
     out_dir.mkdir(parents=True)
     try:
+        if extra_files is not None:
+            extra_files(out_dir)
         check(validate_layers_manifest(manifest, out_dir))
     except Exception:
-        out_dir.rmdir()
+        shutil.rmtree(out_dir, ignore_errors=True)
         raise
     (out_dir / MANIFEST_NAME).write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
     rel = (out_dir / MANIFEST_NAME).relative_to(project_dir).as_posix()

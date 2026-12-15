@@ -5,7 +5,7 @@ description = "Layered AI video & animation engine: reference video -> locked as
 readme = "README.md"
 requires-python = ">=3.13,<3.14"
 # Licenses (decisions/free-local-only-stack): numpy BSD-3, opencv-python-headless Apache-2.0 (wheel: MIT),
-# scenedetect BSD-3, gradio Apache-2.0 (gate GUI is part of the core workflow).
+# scenedetect BSD-3, gradio Apache-2.0 (gate GUI is part of the core workflow), psutil BSD-3 (peak memory of a render, TASK-032).
 # MediaPipe (Apache-2.0, TASK-024) is deliberately not here: it needs opencv-contrib-python, which clashes with
 # opencv-python-headless. `lve pose` runs it in a separate environment named by LVE_POSE_PYTHON.
 dependencies = [
@@ -15,6 +15,7 @@ dependencies = [
     "gradio>=5.0",
     "rembg[cpu]>=2.0.92",
     "playwright>=1.66.0",
+    "psutil>=6",
 ]
 
 [project.scripts]

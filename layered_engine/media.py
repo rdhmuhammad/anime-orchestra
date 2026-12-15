@@ -62,15 +62,27 @@ def run_ffmpeg(args: list[str]) -> None:
         raise UserError(f"ffmpeg failed: {res.stderr.strip()[-800:]}")
 
 
-class VideoWriter:
-    """Pipe BGR uint8 frames into an H.264 MP4."""
+VIDEO_FORMATS = ("mp4", "webm")
 
-    def __init__(self, path: str | Path, width: int, height: int, fps: str | float, crf: int = 18):
+
+def _codec_args(fmt: str, crf: int | None) -> list[str]:
+    if fmt == "mp4":
+        return ["-c:v", "libx264", "-preset", "veryfast", "-crf", str(18 if crf is None else crf), "-pix_fmt", "yuv420p"]
+    if fmt == "webm":      # VP9 on the CPU: realtime deadline keeps a chunk encode to minutes, not hours
+        return ["-c:v", "libvpx-vp9", "-b:v", "0", "-crf", str(30 if crf is None else crf), "-deadline", "realtime",
+                "-cpu-used", "8", "-row-mt", "1", "-pix_fmt", "yuv420p"]
+    raise UserError(f"unknown video format {fmt!r}: choose {' or '.join(VIDEO_FORMATS)}")
+
+
+class VideoWriter:
+    """Pipe BGR uint8 frames into an H.264 MP4 (or a VP9 WebM with fmt="webm")."""
+
+    def __init__(self, path: str | Path, width: int, height: int, fps: str | float, crf: int | None = None,
+                 fmt: str = "mp4"):
         self.size = (width, height)
         self.proc = subprocess.Popen(
             [_tool("ffmpeg"), "-hide_banner", "-loglevel", "error", "-y", "-f", "rawvideo", "-pix_fmt", "bgr24",
-             "-s", f"{width}x{height}", "-r", str(fps), "-i", "-", "-c:v", "libx264", "-preset", "veryfast",
-             "-crf", str(crf), "-pix_fmt", "yuv420p", str(path)],
+             "-s", f"{width}x{height}", "-r", str(fps), "-i", "-", *_codec_args(fmt, crf), str(path)],
             stdin=subprocess.PIPE, stderr=subprocess.PIPE)
 
     def write(self, frame: np.ndarray) -> None:

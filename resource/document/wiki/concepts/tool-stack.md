@@ -17,7 +17,7 @@
 | 3b 3D props | Three.js (MIT, vendored in `web/three-prop/`) headless via Playwright (Apache-2.0, a project dependency); Blender only to model | ✅ / ⚠️ |
 | 3c FX | plain WebGL2 GLSL (no library; `web/fx/`) headless via the same Playwright session as 3b; Python/OpenCV only for measuring | ✅ |
 | 3e Secondary | own Verlet solver (NumPy, BSD-3) + PixiJS v8 meshes (MIT); scikit-image (BSD-3) skeletonize | ✅ |
-| 4 Composite | FFmpeg + PixiJS/Three.js | ✅ |
+| 4 Composite | FFmpeg (rawvideo pipe, H.264 MP4 / VP9 WebM); OpenCV z-order compositor (`render/compose.py`); psutil (BSD-3) measures peak memory; PixiJS/Three.js not used here | ✅ |
 | Gates GUI | Gradio (Apache-2.0) + PixiJS preview | ✅ |
 | Orchestrator | the agentic LLM (reads JSON + thumbnails) | — |
 

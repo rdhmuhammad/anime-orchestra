@@ -14,10 +14,10 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--version", action="version", version=f"lve {__version__}")
     sub = parser.add_subparsers(dest="command", metavar="<command>")
 
-    from layered_engine import gui, intake, layers, look, motion, project, render, workspace
+    from layered_engine import gui, intake, layers, library, look, motion, project, render, workspace
     from layered_engine.testing import synth
 
-    for module in (workspace, project, synth, intake, look, layers, motion, render, gui):
+    for module in (workspace, project, synth, intake, look, layers, library, motion, render, gui):
         module.register(sub)
     return parser
 

@@ -333,6 +333,8 @@ def _validate_layer_files(ids: dict[str, dict], base_dir) -> list[str]:
             continue
         hole = cv2.imread(str(hole_path), cv2.IMREAD_GRAYSCALE)
         for lid in movable:
+            if ids[lid].get("library"):
+                continue            # reused library art is not this shot's silhouette: the shot's own cutout must be in the hole (build_manifest checks)
             alpha = images[lid][..., 3]
             if alpha.shape != hole.shape:
                 e.append(f"layer {lid!r}: its image is {alpha.shape[1]}x{alpha.shape[0]} but the clean plate's hole is "
@@ -567,6 +569,49 @@ def validate_3d_scene(doc: dict) -> list[str]:
         if (p["path"].get("interpolation") or "catmull-rom") != "catmull-rom":
             e.append(f"{where}: path interpolation must be catmull-rom")
     return e
+
+
+CAMERA_MOVES = ("hold", "truck")      # v3: a slow truck of at most 10 % of the frame, or none (decisions/reject-heavy-camera-...)
+MAX_INTENT_SCALE = 1.02               # the intake rejects zoom beyond 2 %, so the declared envelope cannot ask for more
+
+
+def validate_camera_intent(intent, size: tuple[int, int] | None = None, max_pan_pct: float | None = None) -> list[str]:
+    """`camera_intent` of scene_spec.json: {"move": "hold"|"truck", "max_offset_px": [x, y], "max_scale": 1.0}."""
+    if not isinstance(intent, dict):
+        return ["camera_intent must be an object"]
+    e: list[str] = []
+    if intent.get("move") not in CAMERA_MOVES:
+        e.append(f"camera_intent.move must be one of {', '.join(CAMERA_MOVES)}")
+    off = intent.get("max_offset_px")
+    if not (_pair(off) and all(_is_num(v) and v >= 0 for v in off)):
+        e.append("camera_intent.max_offset_px must be two numbers [x, y], 0 or more (the farthest the camera may move)")
+    elif intent.get("move") == "hold" and any(off):
+        e.append("camera_intent: a hold cannot move the camera: max_offset_px must be [0, 0]")
+    elif size and max_pan_pct is not None and (off[0] > size[0] * max_pan_pct / 100 + 1e-6 or off[1] > size[1] * max_pan_pct / 100 + 1e-6):
+        e.append(f"camera_intent.max_offset_px {off} is more than {max_pan_pct:g} % of the {size[0]}x{size[1]} frame: "
+                 "a bigger move needs a wider plate than the engine builds")
+    scale = intent.get("max_scale", 1.0)
+    if not (_is_num(scale) and 1.0 <= scale <= MAX_INTENT_SCALE):
+        e.append(f"camera_intent.max_scale must be between 1.0 and {MAX_INTENT_SCALE} (zoom and dolly are not supported)")
+    return e
+
+
+def validate_scene_spec(doc: dict) -> list[str]:
+    """scene_spec.json (Layer 1 -> 2): frame size, focal estimate, the locked first frame and the camera intent."""
+    e: list[str] = []
+    if not _need(doc, ("version", "shot", "width", "height", "aspect", "focal_px", "first_frame", "camera_intent"), "scene_spec.json", e):
+        return e
+    if not (isinstance(doc["width"], int) and isinstance(doc["height"], int) and doc["width"] > 0 and doc["height"] > 0):
+        e.append("scene_spec.json: width and height must be whole numbers above 0")
+    elif abs(doc["aspect"] - doc["width"] / doc["height"]) > 1e-3:
+        e.append("scene_spec.json: aspect is not width / height")
+    if not (_is_num(doc["focal_px"]) and doc["focal_px"] > 0):
+        e.append("scene_spec.json: focal_px must be above 0")
+    ff = doc["first_frame"]
+    if not isinstance(ff, dict) or not _safe_rel(ff.get("file")) or not isinstance(ff.get("sha256"), str):
+        e.append("scene_spec.json: first_frame needs a relative file and its sha256")
+    return e + [f"scene_spec.json: {m}" for m in validate_camera_intent(doc["camera_intent"], (doc["width"], doc["height"]))
+                if isinstance(doc["width"], int) and isinstance(doc["height"], int)]
 
 
 FX_MAX_PETALS = 400        # petals on screen per layer: modest, the iGPU is for inference (wiki concepts/layer-3c-procedural-fx)

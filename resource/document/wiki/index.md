@@ -10,7 +10,7 @@ Grouped table of contents for the Layered AI Video & Animation Engine. One line 
 
 ### Architecture
 - [[concepts/pipeline-overview]] — Staged pipeline, layer table, the "AI once, then replay" rule.
-- [[concepts/approval-gates]] — Gates 0–3: what the user checks and may edit at each.
+- [[concepts/approval-gates]] — Gates 0–3: what the user checks and may edit at each (all four built).
 - [[concepts/mvp-build-order]] — Phases 0–4 with their done tests.
 - [[concepts/open-questions]] — Unanswered user decisions and working assumptions.
 
@@ -24,7 +24,7 @@ Grouped table of contents for the Layered AI Video & Animation Engine. One line 
 - [[concepts/hands-faces-lip-sync]] — Sprite swaps for hands/eyes/mouth; Rhubarb lip sync.
 - [[concepts/layer-3b-3d-props]] — Three.js rigid props + soft tinted shadow catcher.
 - [[concepts/layer-3c-procedural-fx]] — GLSL petals, ripples, glow (petals and glow built: `lve fx`).
-- [[concepts/layer-4-composite-and-encode]] — Z-order compositor piping into FFmpeg; per-chunk encode.
+- [[concepts/layer-4-composite-and-encode]] — Z-order compositor piping into FFmpeg; per-chunk encode and join and the compositor (built; characters are still cards).
 
 ### Constraints & references
 - [[concepts/input-paths]] — Anime vs live-action vs key animation routes; copyright.
@@ -49,7 +49,7 @@ Grouped table of contents for the Layered AI Video & Animation Engine. One line 
 - [[decisions/stitch-pan-plate-from-source]] — Temporal-median stitching from the camera-check path; LaMa only for never-seen pixels.
 - [[decisions/threejs-instead-of-blender]] — Headless Three.js via Playwright.
 - [[decisions/own-verlet-solver-instead-of-spine]] — In-house deterministic solver.
-- [[decisions/gradio-gate-gui]] — One local Gradio app for all gates.
+- [[decisions/gradio-gate-gui]] — One local Gradio app for all gates (four tabs, built).
 - [[decisions/llm-as-orchestrator-only]] — LLM reads JSON/thumbnails; local tools make pixels.
 
 ## Patterns
@@ -72,6 +72,9 @@ Grouped table of contents for the Layered AI Video & Animation Engine. One line 
 - [[patterns/assets/clean-plate-inpainting]] — Hole definition, LaMa crops, only-the-hole-changes, mirrored-mask bug.
 - [[patterns/rendering/pinhole-multiplane-projection]] — Projection math, move types, coverage test.
 - [[patterns/rendering/three-prop-camera-match-and-shadow]] — Headless Three.js prop: same pinhole as the planes, ground lock, plate-coloured soft shadow, layering.
+- [[patterns/rendering/chunk-encode-and-join]] — `lve encode` / `lve join`: frames piped into FFmpeg per chunk, 12-frame cross-fade of split shots, rejected shots as source, exact frame count, peak memory in every report (`--layered` renders from the layers).
+- [[patterns/rendering/shot-compositor]] — Planes, character cards, prop and FX passes far to near under one camera; `LayeredFrames` for the encode; the composite preview Gate 3 reviews (built: `lve compose-preview`).
+- [[patterns/rendering/phase4-done-test]] — `lve done-test`: 30 s chunk end to end, peak memory, character reuse in chunk 2; measured on a 41 s synthetic clip (passed).
 - [[patterns/rendering/shader-fx-petals-glow]] — Seeded petals + lamp glow in headless WebGL2: stateless hash, deterministic, depth_z parallax (built: `lve fx`).
 
 ### Motion
@@ -79,6 +82,9 @@ Grouped table of contents for the Layered AI Video & Animation Engine. One line 
 - [[patterns/motion/offset-from-rest-verlet]] — Deterministic offset-from-rest spring chain (built: `lve secondary`).
 - [[patterns/motion/sprite-swap-hysteresis]] — Nearest-sprite classifier with 20% / 3-frame hysteresis (built, with seeded blinks).
 - [[patterns/motion/rhubarb-mouth-mapping]] — Rhubarb A–X → anime mouths on 2s (built: `lve facehand`).
+
+### Gates
+- [[patterns/gates/gates-1-3-checks-and-versions]] — Gates 1–3: checks that block approval, versioned records, the camera intent/scene spec, Gate 3 tweaks (built).
 
 ### Contracts
 - [[patterns/contracts/intake-json]] — project.json, shots.json, queue.json, history.jsonl.
@@ -88,6 +94,7 @@ Grouped table of contents for the Layered AI Video & Animation Engine. One line 
 
 ### Workspace
 - [[patterns/workspace/project-layout-and-history]] — Workspace/project folders, history log, versioning.
+- [[patterns/workspace/character-library]] — Publish a Gate 2-approved character once, reuse it in later shots and chunks (built: `lve library`).
 
 ## Tasks
 

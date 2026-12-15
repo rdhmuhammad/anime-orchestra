@@ -8,7 +8,7 @@
 
 Legend: `[~]` in progress · `[!]` blocked · `[ ]` todo · `[x]` done. Each line ends with the wiki pages the task implements.
 
-Progress: **31/35 done**.
+Progress: **34/35 done**.
 
 ## In Progress
 
@@ -20,9 +20,7 @@ _None._
 
 ## Todo
 
-- [ ] [[tasks/task-030-gates-1-3-in-the-gradio-app|TASK-030]] · Gates 1–3 in the Gradio app · P3 · after TASK-011, TASK-025 — [[concepts/approval-gates]], [[decisions/gradio-gate-gui]]
-- [ ] [[tasks/task-031-per-chunk-ffmpeg-encode-and-final-join|TASK-031]] · Per-chunk FFmpeg encode and final join · P3 · after TASK-025, TASK-021 — [[concepts/layer-4-composite-and-encode]], [[patterns/intake/chunk-planner]]
-- [ ] [[tasks/task-032-phase-4-end-to-end-done-test|TASK-032]] · Phase 4 end-to-end done test · P3 · after TASK-026, TASK-027, TASK-028, TASK-029, TASK-030, TASK-031 — [[concepts/mvp-build-order]]
+_None._
 
 ## Done
 
@@ -57,6 +55,9 @@ _None._
 - [x] [[tasks/task-027-hands-blinks-and-lip-sync|TASK-027]] · Hands, blinks and lip sync · P3 — [[concepts/hands-faces-lip-sync]], [[patterns/motion/sprite-swap-hysteresis]], [[patterns/motion/rhubarb-mouth-mapping]]
 - [x] [[tasks/task-028-three-js-prop-with-soft-shadow-catcher|TASK-028]] · Three.js prop with soft shadow catcher (headless) · P3 — [[concepts/layer-3b-3d-props]], [[decisions/threejs-instead-of-blender]], [[patterns/contracts/timeline-json]]
 - [x] [[tasks/task-029-procedural-shader-fx-petals-glow|TASK-029]] · Procedural shader FX (petals, glow) · P3 — [[concepts/layer-3c-procedural-fx]]
+- [x] [[tasks/task-030-gates-1-3-in-the-gradio-app|TASK-030]] · Gates 1–3 in the Gradio app · P3 — [[concepts/approval-gates]], [[decisions/gradio-gate-gui]], [[patterns/gates/gates-1-3-checks-and-versions]]
+- [x] [[tasks/task-031-per-chunk-ffmpeg-encode-and-final-join|TASK-031]] · Per-chunk FFmpeg encode and final join · P3 — [[concepts/layer-4-composite-and-encode]], [[patterns/intake/chunk-planner]], [[patterns/rendering/chunk-encode-and-join]]
+- [x] [[tasks/task-032-phase-4-end-to-end-done-test|TASK-032]] · Phase 4 end-to-end done test · P3 — [[concepts/mvp-build-order]], [[patterns/rendering/phase4-done-test]], [[patterns/rendering/shot-compositor]], [[patterns/workspace/character-library]]
 
 ## Tasks by document
 
@@ -96,6 +97,7 @@ _None._
 - [[patterns/contracts/layers-manifest]] ← [[tasks/task-016-write-and-validate-layers-manifest-json|TASK-016]], [[tasks/task-023-split-characters-into-articulated-parts-with-pivots|TASK-023]]
 - [[patterns/contracts/motion-json]] ← [[tasks/task-024-pose-to-spline-keyframes-motion-keyframes-json|TASK-024]]
 - [[patterns/contracts/timeline-json]] ← [[tasks/task-021-camera-track-projection-and-coverage-test-phase|TASK-021]], [[tasks/task-028-three-js-prop-with-soft-shadow-catcher|TASK-028]]
+- [[patterns/gates/gates-1-3-checks-and-versions]] ← [[tasks/task-030-gates-1-3-in-the-gradio-app|TASK-030]]
 - [[patterns/intake/camera-background-check]] ← [[tasks/task-003-synthetic-test-clip-generator-with-ground-truth|TASK-003]], [[tasks/task-007-camera-and-background-check|TASK-007]], [[tasks/task-018-use-segmentation-masks-in-the-camera-check|TASK-018]], [[tasks/task-034-overlay-masks-ignore-in-camera-check-inpaint|TASK-034]], [[tasks/task-035-flag-big-moving-objects-at-intake-3d|TASK-035]]
 - [[patterns/intake/chunk-planner]] ← [[tasks/task-009-plan-chunks-into-queue-json|TASK-009]], [[tasks/task-031-per-chunk-ffmpeg-encode-and-final-join|TASK-031]]
 - [[patterns/intake/hold-detection]] ← [[tasks/task-005-detect-anime-holds-on-2s-3s|TASK-005]]
@@ -104,7 +106,11 @@ _None._
 - [[patterns/motion/offset-from-rest-verlet]] ← [[tasks/task-026-secondary-motion-bake-verlet|TASK-026]]
 - [[patterns/motion/rhubarb-mouth-mapping]] ← [[tasks/task-027-hands-blinks-and-lip-sync|TASK-027]]
 - [[patterns/motion/sprite-swap-hysteresis]] ← [[tasks/task-027-hands-blinks-and-lip-sync|TASK-027]]
+- [[patterns/rendering/chunk-encode-and-join]] ← [[tasks/task-031-per-chunk-ffmpeg-encode-and-final-join|TASK-031]]
+- [[patterns/rendering/phase4-done-test]] ← [[tasks/task-032-phase-4-end-to-end-done-test|TASK-032]]
 - [[patterns/rendering/pinhole-multiplane-projection]] ← [[tasks/task-020-depth-planes-and-disocclusion-fill|TASK-020]], [[tasks/task-021-camera-track-projection-and-coverage-test-phase|TASK-021]]
+- [[patterns/rendering/shot-compositor]] ← [[tasks/task-032-phase-4-end-to-end-done-test|TASK-032]]
+- [[patterns/workspace/character-library]] ← [[tasks/task-032-phase-4-end-to-end-done-test|TASK-032]]
 - [[patterns/workspace/project-layout-and-history]] ← [[tasks/task-002-workspace-config-and-project-scaffolding|TASK-002]]
 
 ## Related pages

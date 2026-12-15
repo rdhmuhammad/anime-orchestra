@@ -29,7 +29,7 @@ Checks style, composition, lighting, proportions, camera angle. Edits: re-roll, 
 
 ## Implementation status (2026-12-15)
 
-Live-action stylizing is in as a pluggable step: `lve stylize` (LineArt control from OpenCV, generator run as a command such as FastSD CPU, checkpoint licence recorded and enforced, time budget measured) — see [[patterns/look/stylize-live-action-frame]]. FastSD CPU itself has not been run here, so the real timing and look are unmeasured. Anime clean-up, camera intent and `scene_spec.json` are not built yet.
+Live-action stylizing is in as a pluggable step: `lve stylize` (LineArt control from OpenCV, generator run as a command such as FastSD CPU, checkpoint licence recorded and enforced, time budget measured) — see [[patterns/look/stylize-live-action-frame]]. FastSD CPU itself has not been run here, so the real timing and look are unmeasured. Camera intent and `scene_spec.json` are built at Gate 1 ([[patterns/gates/gates-1-3-checks-and-versions]]): hold or a slow truck of at most 10 % of the locked frame, written to `look/locked_vNNN/scene_spec.json`, with re-roll, paint-over and region inpaint as new candidates. Anime clean-up (denoise, upscale) is not built; an anime frame is locked as it is.
 
 
 <!-- llm-wiki:tasks:start -->
