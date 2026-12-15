@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Articulated character preview</title>
+<style>
+  body { margin: 0; background: #1b1b1f; color: #ddd; font: 14px system-ui, sans-serif; }
+  main { max-width: 1100px; margin: 0 auto; padding: 12px; }
+  canvas { width: 100%; height: auto; background: #333; display: block; }
+  .bar { display: flex; gap: 12px; align-items: center; padding: 8px 0; flex-wrap: wrap; }
+  input[type=range] { flex: 1; min-width: 200px; }
+  button { padding: 4px 14px; }
+  code { color: #9cf; }
+</style>
+</head>
+<body>
+<main>
+  <canvas id="stage"></canvas>
+  <div class="bar">
+    <button id="play">Pause</button>
+    <input id="scrub" type="range" min="0" value="0" step="1">
+    <span id="frame"></span>
+    <label><input id="joints" type="checkbox"> joints</label>
+    <label>speed <select id="speed"><option value="1">1x</option><option value="0.5">0.5x</option><option value="0.25">0.25x</option></select></label>
+  </div>
+  <p>Plays the spline keyframes at <code id="fps"></code> fps with the same maths as the Python reference renderer
+  (<code>lve rig-preview</code>). Fixed time step: a slow machine skips frames instead of changing the speed.</p>
+</main>
+<script src="data.js"></script>
+<script src="rig.js"></script>
+</body>
+</html>
